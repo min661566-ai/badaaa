@@ -209,6 +209,13 @@
             </div>
           </div>
 
+          <div>
+            <label for="laterMonth" class="block text-xs font-bold text-slate-700 mb-1">견적서에 표시할 개월 수 (○개월 후 요금)</label>
+            <select id="laterMonth" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm">
+              <option value="1">1개월 후</option><option value="2">2개월 후</option><option value="3">3개월 후</option><option value="4">4개월 후</option><option value="5">5개월 후</option><option value="6" selected>6개월 후</option><option value="7">7개월 후</option><option value="8">8개월 후</option><option value="9">9개월 후</option><option value="10">10개월 후</option><option value="11">11개월 후</option>
+            </select>
+          </div>
+
           <!-- 지원금 / 지급조건 / 설치비 -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -348,9 +355,13 @@
                         <span id="preview-total-fee">87,300원</span>
                       </td>
                     </tr>
-                    <tr id="preview-later-row" class="hidden">
-                      <th class="font-extrabold">1년 후 총 월 요금</th>
-                      <td id="preview-total-later" class="text-right font-extrabold text-lg text-rose-600"></td>
+                    <tr>
+                      <th id="preview-later-label">6개월 후 요금</th>
+                      <td id="preview-total-n" class="text-right font-bold text-[#0f4c81]"></td>
+                    </tr>
+                    <tr>
+                      <th>1년 후 요금</th>
+                      <td id="preview-total-12" class="text-right font-bold text-[#0f4c81]"></td>
                     </tr>
                   </tbody>
                 </table>
@@ -500,9 +511,17 @@
             <input type="number" min="0" step="100" data-field="discount" class="${input} mt-1 font-semibold text-[#0f4c81]" />
           </label>
         </div>
-        <label class="block text-xs font-bold text-slate-700">1년 후 요금 (변동 없으면 비움)
-          <input type="number" min="0" step="100" data-field="later" class="${input} mt-1 font-normal" />
-        </label>`;
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold text-slate-700">요금 변경 시점
+            <select data-field="months" class="${input} mt-1 font-normal">
+              <option value="">변동 없음</option>
+              ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${periodText(i + 1)} 후</option>`).join("")}
+            </select>
+          </label>
+          <label class="block text-xs font-bold text-slate-700">변경 후 요금
+            <input type="number" min="0" step="100" data-field="after" placeholder="비우면 정가" class="${input} mt-1 font-normal" />
+          </label>
+        </div>`;
       box.querySelectorAll("[data-field]").forEach((i) => (i.value = data[i.dataset.field] ?? ""));
       box.querySelector(".item-remove").onclick = () => { box.remove(); updatePreview(); };
       el(`list-${type}`).appendChild(box);
@@ -521,15 +540,22 @@
           const hasFee = val("original") !== "" || val("discount") !== "";
           const discount = Number(val("discount") === "" ? val("original") : val("discount")) || 0;
           const original = Number(val("original")) || discount;
-          const hasLater = val("later") !== "";
-          const later = hasLater ? Number(val("later")) || 0 : discount;
-          return { label, name: val("name"), hasFee, original, discount, hasLater, later };
+          const months = Number(val("months")) || 0; // 0 = 기간 없음
+          const after = val("after") === "" ? original : Number(val("after")) || 0;
+          return { label, name: val("name"), hasFee, original, discount, months, after };
         });
       });
     }
 
     function getTotals(items) {
-      return items.reduce((t, i) => ({ original: t.original + i.original, discount: t.discount + i.discount, later: t.later + i.later }), { original: 0, discount: 0, later: 0 });
+      return items.reduce((t, i) => ({ original: t.original + i.original, discount: t.discount + i.discount }), { original: 0, discount: 0 });
+    }
+
+    const periodText = (n) => (n === 12 ? "1년" : `${n}개월`);
+
+    // n개월 후의 총 월 요금: 변경 시점이 지난 항목은 변경 후 요금으로 계산
+    function totalAfter(items, n) {
+      return items.reduce((sum, i) => sum + (i.months && i.months <= n ? i.after : i.discount), 0);
     }
 
     function addRow(tbody, label, cellClass, parts) {
@@ -572,15 +598,18 @@
           parts.push(["▶", "text-xs font-bold text-[#2b8ea8] mr-1.5"]);
         }
         parts.push([i.hasFee ? fmt(i.discount) : "-", "font-bold text-[#0f4c81]"]);
-        if (i.hasLater) parts.push([`1년 후 ${fmt(i.later)}`, "block text-xs font-bold text-rose-600"]);
+        if (i.months) {
+          parts.push([`${periodText(i.months)} 후 ${fmt(i.after)}`, "block text-xs font-bold text-red-600"]);
+        }
         addRow(fees, `${i.label} 월 요금`, "text-right", parts);
       });
 
       el("preview-total-original").textContent = fmt(totals.original);
       el("preview-total-original-wrap").classList.toggle("hidden", totals.discount >= totals.original);
       el("preview-total-fee").textContent = fmt(totals.discount);
-      el("preview-later-row").classList.toggle("hidden", !items.some((i) => i.hasLater));
-      el("preview-total-later").textContent = fmt(totals.later);
+      el("preview-later-label").textContent = `${el("laterMonth").value}개월 후 요금`;
+      el("preview-total-n").textContent = fmt(totalAfter(items, Number(el("laterMonth").value)));
+      el("preview-total-12").textContent = fmt(totalAfter(items, 12));
       el("preview-cash-benefit").textContent = fmt(cashBenefit);
       el("preview-payout-note").textContent = payoutNote ? `(${payoutNote})` : "";
       el("preview-install-fee").textContent = fmt(installFee);
@@ -601,17 +630,10 @@
         ...items.map((i) => i.name && `${i.label} : ${i.name}`).filter(Boolean),
         "",
         ...items.filter((i) => i.hasFee).map((i) =>
-          `${i.label} 월 요금 : ${i.discount < i.original ? `${fmt(i.original)} > ` : ""}${fmt(i.discount)}`),
+          `${i.label} 월 요금 : ${i.discount < i.original ? `${fmt(i.original)} > ` : ""}${fmt(i.discount)}${i.months ? ` (${periodText(i.months)} 후 ${fmt(i.after)})` : ""}`),
         `총 요금 : ${fmt(getTotals(items).discount)}`,
-        ...(items.some((i) => i.hasLater)
-          ? [
-              "",
-              "[1년 후 변경 요금]",
-              ...items.filter((i) => i.hasLater).map((i) => `${i.label} 월 요금 : ${fmt(i.later)}`),
-              `1년 후 총 요금 : ${fmt(getTotals(items).later)}`,
-              ""
-            ]
-          : []),
+        `${el("laterMonth").value}개월 후 요금 : ${fmt(totalAfter(items, Number(el("laterMonth").value)))}`,
+        `1년 후 요금 : ${fmt(totalAfter(items, 12))}`,
         `지원금 : 현금 ${fmt(cashBenefit)}${payoutNote ? ` (${payoutNote})` : ""}`,
         `인터넷 티비 설치비 : ${fmt(installFee)}`,
         "",
@@ -708,6 +730,7 @@
         el(`list-${type}`).replaceChildren();
         list.forEach((data) => addItem(type, data, false));
       });
+      el("laterMonth").value = "6";
       updatePreview();
       if (!silent) showToast("기본값으로 초기화되었습니다.");
     }
