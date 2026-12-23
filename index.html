@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바다통신 | 인터넷·TV·유심 결합 견적서 생성기</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bada-navy: #0f4c81;
+      --bada-blue: #1b65a7;
+      --bada-teal: #2b8ea8;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.5;
+    }
+
+    /* 인쇄 / PDF 저장 전용 스타일 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .print-card-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        position: static !important;
+      }
+
+      #quote-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 16px !important;
+        margin: 0 auto !important;
+        max-width: 680px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased">
+
+  <!-- 상단 네비게이션 바 (인쇄 시 숨김) -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0f4c81] via-[#1b65a7] to-[#2b8ea8] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          바다
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-[#0f4c81] leading-tight">바다통신 견적서 생성기</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">BADA TELECOM · 인터넷 · TV · 유심 결합 프로모션</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="resetDefaults()"
+          class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0f4c81] bg-[#0f4c81]/10 hover:bg-[#0f4c81]/15 rounded-xl transition cursor-pointer"
+        >
+          기본값 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너: 데스크톱 2단 분할 / 모바일 상하 스택 -->
+  <main class="print-wrapper max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- 좌측 패널: 상담원용 수기 입력 폼 (인쇄 시 숨김) -->
+      <section class="no-print lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-5 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">견적 내용 입력</h2>
+            <p class="text-xs text-slate-500 mt-0.5">수정 즉시 오른쪽 고객용 견적서에 반영됩니다.</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#2b8ea8]/15 text-[#0f4c81]">
+            실시간 연동
+          </span>
+        </div>
+
+        <form id="quote-form" class="space-y-5" onsubmit="return false;">
+
+          <!-- 0. 로고 이미지 업로드 -->
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-bold text-[#0f4c81]">바다통신 로고 설정</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">기본: <code class="bg-slate-200/70 px-1 rounded">image_dd6ec2.jpg</code> 자동 로드 (미존재 시 SVG 엠블럼)</p>
+              </div>
+              <button
+                type="button"
+                onclick="resetLogo()"
+                class="text-[11px] font-semibold text-slate-500 hover:text-slate-700 underline cursor-pointer shrink-0"
+              >
+                로고 초기화
+              </button>
+            </div>
+            <label class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-white border border-dashed border-[#1b65a7]/50 hover:border-[#0f4c81] hover:bg-[#0f4c81]/5 text-xs font-semibold text-[#0f4c81] cursor-pointer transition">
+              <svg class="w-4 h-4 text-[#2b8ea8]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              로고 이미지 변경/불러오기
+              <input id="logoFileInput" type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+          </div>
+
+          <!-- 1. 기본 안내 정보 -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">기본 상품 정보</h3>
+
+            <div>
+              <label for="title" class="block text-sm font-semibold text-slate-700 mb-1">통신사 / 제목</label>
+              <input
+                id="title"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: KT 인터넷 유심 결합 프로모션안내"
+              />
+            </div>
+
+            <div>
+              <label for="internetPlan" class="block text-sm font-semibold text-slate-700 mb-1">인터넷/TV 상품명</label>
+              <input
+                id="internetPlan"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: KT 인터넷 500메가 + TV 베이직"
+              />
+            </div>
+
+            <div>
+              <label for="equipment" class="block text-sm font-semibold text-slate-700 mb-1">셋탑/장비 안내</label>
+              <input
+                id="equipment"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: 지니4 인공지능 셋탑(와이파이 공유기) 기본 제공"
+              />
+            </div>
+
+            <div>
+              <label for="mobilePlan" class="block text-sm font-semibold text-slate-700 mb-1">휴대폰 요금제</label>
+              <input
+                id="mobilePlan"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: 베이직80 완전 무제한"
+              />
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 2. 월 요금 입력 (인터넷 정가/할인 + 핸드폰 정가/할인) -->
+          <div class="space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">월 요금 (원)</h3>
+
+            <!-- 인터넷 월 요금 정가 / 할인요금 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="internetOriginalFee" class="block text-sm font-semibold text-slate-700 mb-1">인터넷 월 요금 (정가)</label>
+                <div class="relative">
+                  <input
+                    id="internetOriginalFee"
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="internetDiscountFee" class="block text-sm font-semibold text-slate-700 mb-1">인터넷 할인요금</label>
+                <div class="relative">
+                  <input
+                    id="internetDiscountFee"
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm font-semibold text-[#0f4c81] transition"
+                    placeholder="비우면 정가 적용"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 핸드폰 월 요금 정가 / 할인요금 -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="mobileOriginalFee" class="block text-sm font-semibold text-slate-700 mb-1">핸드폰 월 요금 (정가)</label>
+                <div class="relative">
+                  <input
+                    id="mobileOriginalFee"
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="mobileDiscountFee" class="block text-sm font-semibold text-slate-700 mb-1">핸드폰 할인요금</label>
+                <div class="relative">
+                  <input
+                    id="mobileDiscountFee"
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm font-semibold text-[#0f4c81] transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 총 월 요금 자동 계산 요약 박스 -->
+            <div class="p-3.5 rounded-xl bg-[#0f4c81]/5 border border-[#1b65a7]/20 flex items-center justify-between gap-3">
+              <div>
+                <span class="block text-xs font-bold text-[#0f4c81]">총 월 요금 (자동 합산)</span>
+                <span class="block text-[11px] text-slate-500">정가 합계: <span id="editor-total-original" class="line-through">127,300원</span></span>
+              </div>
+              <span id="editor-total-discount" class="text-base sm:text-lg font-extrabold text-[#0f4c81]">87,300원</span>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 3. 지원금 및 설치비 -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">혜택 및 설치비</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="cashBenefit" class="block text-sm font-semibold text-slate-700 mb-1">지원금 / 현금 혜택</label>
+                <div class="relative">
+                  <input
+                    id="cashBenefit"
+                    type="number"
+                    min="0"
+                    step="10000"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm font-bold text-[#1b65a7] transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="installFee" class="block text-sm font-semibold text-slate-700 mb-1">인터넷·TV 설치비</label>
+                <div class="relative">
+                  <input
+                    id="installFee"
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                  />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">원</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="payoutNote" class="block text-sm font-semibold text-slate-700 mb-1">지원금 지급 조건</label>
+              <input
+                id="payoutNote"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: 설치개통 후 지급"
+              />
+            </div>
+
+            <div>
+              <label for="benefitHeadline" class="block text-sm font-semibold text-slate-700 mb-1">
+                추가 혜택/강조 문구
+                <span class="text-xs font-normal text-slate-400 ml-1">(비우면 지원금 기준 자동 생성)</span>
+              </label>
+              <input
+                id="benefitHeadline"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: 총 900,000원 상당 혜택"
+              />
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <!-- 4. 하단 상담 담당 -->
+          <div class="space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">상담 / 하단 안내</h3>
+            <div>
+              <label for="agencyName" class="block text-sm font-semibold text-slate-700 mb-1">상담 담당 / 업체명</label>
+              <input
+                id="agencyName"
+                type="text"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] focus:ring-2 focus:ring-[#2b8ea8]/25 outline-none text-sm transition"
+                placeholder="예: 바다통신"
+              />
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 우측 패널: 고객용 견적서 미리보기 & 액션 버튼 -->
+      <section class="print-card-container lg:col-span-7 lg:sticky lg:top-24 space-y-4">
+
+        <!-- 액션 버튼 바 (인쇄 시 숨김) -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 pl-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2b8ea8]"></span>
+            <span class="text-xs sm:text-sm font-semibold text-slate-700">고객용 견적서 미리보기</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="copyQuoteText()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:bg-amber-500 text-slate-900 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              카톡/문자 텍스트 복사
+            </button>
+
+            <button
+              type="button"
+              onclick="window.print()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0f4c81] hover:bg-[#1b65a7] active:bg-[#0d3f6b] text-white font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              인쇄 / PDF 저장
+            </button>
+          </div>
+        </div>
+
+        <!-- 고객용 견적서 카드 (실제 인쇄 및 스크린샷 대상) -->
+        <article id="quote-card" class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+
+          <!-- 상단 브랜드 로고 영역 (image_dd6ec2.jpg 우선 로드, 실패 시 인라인 SVG 엠블럼) -->
+          <div class="bg-white px-6 sm:px-8 pt-6 pb-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <!-- 업로드/로컬 로고 이미지 -->
+              <img
+                id="brand-logo-img"
+                src="image_dd6ec2.jpg"
+                alt="바다통신 로고"
+                class="h-20 sm:h-24 w-auto object-contain rounded-xl"
+                onerror="handleLogoError()"
+              />
+              <!-- 인라인 SVG 폴백 로고 (원형 파도 엠블럼 + 바다통신 워드마크) -->
+              <div id="brand-logo-fallback" class="hidden flex items-center gap-3.5">
+                <svg class="w-16 h-16 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="바다통신 엠블럼">
+                  <defs>
+                    <linearGradient id="badaGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#2b8ea8" />
+                      <stop offset="55%" stop-color="#1b65a7" />
+                      <stop offset="100%" stop-color="#0f4c81" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="54" stroke="url(#badaGrad)" stroke-width="5" fill="#f8fbfd" />
+                  <path d="M18 76C34 74 44 62 56 50C66 40 76 42 86 52C92 58 98 62 108 62" stroke="url(#badaGrad)" stroke-width="4.5" stroke-linecap="round" />
+                  <path d="M22 88C40 84 52 72 64 60C74 50 86 56 102 68" stroke="url(#badaGrad)" stroke-width="4.5" stroke-linecap="round" />
+                  <path d="M32 98C48 92 60 82 72 72C82 64 90 66 100 76" stroke="url(#badaGrad)" stroke-width="4.5" stroke-linecap="round" />
+                  <path d="M54 34C64 26 78 30 82 40C84 44 80 48 76 46C72 44 70 38 62 38C56 38 52 42 54 34Z" stroke="url(#badaGrad)" stroke-width="4" stroke-linejoin="round" fill="none" />
+                  <path d="M20 56C34 52 46 56 52 64" stroke="url(#badaGrad)" stroke-width="4" stroke-linecap="round" />
+                  <path d="M16 46C32 42 46 46 56 56" stroke="url(#badaGrad)" stroke-width="4" stroke-linecap="round" />
+                </svg>
+                <div class="leading-tight">
+                  <p class="text-[11px] font-semibold text-slate-600 tracking-wide">인터넷 · TV · 유심 가입</p>
+                  <p class="text-2xl sm:text-3xl font-extrabold text-[#1b65a7] tracking-tight">바다</p>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span class="text-sm font-bold text-[#0f4c81]">바다통신</span>
+                    <span class="text-[10px] font-semibold text-slate-500 tracking-wider">BADA TELECOM</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center sm:text-right shrink-0">
+              <p id="preview-agency-top" class="text-sm font-extrabold text-[#0f4c81]">바다통신</p>
+              <p id="preview-date" class="text-xs text-slate-500 mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- 상단 오션 블루 헤더 배너 -->
+          <div class="bg-gradient-to-r from-[#0f4c81] via-[#1b65a7] to-[#2b8ea8] text-white px-6 sm:px-8 py-5 sm:py-6 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white tracking-wide mb-2 backdrop-blur-sm">
+                공식 결합 프로모션 견적서
+              </span>
+              <h2 id="preview-title" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                KT 인터넷 유심 결합 프로모션안내
+              </h2>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+
+            <!-- 총 혜택 강조 배너 -->
+            <div class="rounded-2xl bg-gradient-to-r from-[#0f4c81]/5 via-[#2b8ea8]/10 to-sky-50 border border-[#2b8ea8]/30 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <div>
+                <p class="text-xs font-bold text-[#1b65a7] uppercase tracking-wider">고객님 특별 혜택</p>
+                <p id="preview-benefit-headline" class="text-xl sm:text-2xl font-extrabold text-[#0f4c81] mt-0.5">
+                  총 900,000원 상당 혜택
+                </p>
+              </div>
+              <div class="inline-flex items-center self-start sm:self-center px-3.5 py-1.5 rounded-xl bg-white border border-[#2b8ea8]/40 text-xs font-bold text-[#0f4c81] shadow-sm">
+                <span id="preview-payout-badge">설치개통 후 지급</span>
+              </div>
+            </div>
+
+            <!-- 구성 상품 요약 -->
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-1.5 h-4 rounded-full bg-[#0f4c81]"></span>
+                가입 상품 구성
+              </h3>
+
+              <div class="grid grid-cols-1 gap-2.5">
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="w-8 h-8 rounded-lg bg-[#0f4c81]/10 text-[#0f4c81] flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-500">인터넷 / TV</p>
+                    <p id="preview-internet-plan" class="text-sm sm:text-base font-bold text-slate-900">KT 인터넷 500메가 + TV 베이직</p>
+                    <p id="preview-equipment" class="text-xs sm:text-sm text-slate-600 mt-0.5">지니4 인공지능 셋탑(와이파이 공유기) 기본 제공</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="w-8 h-8 rounded-lg bg-[#2b8ea8]/15 text-[#1b65a7] flex items-center justify-center shrink-0 mt-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold text-slate-500">유심 / 모바일</p>
+                    <p id="preview-mobile-plan" class="text-sm sm:text-base font-bold text-slate-900">베이직80 완전 무제한</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 요금 상세 테이블 -->
+            <div class="space-y-3">
+              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-1.5 h-4 rounded-full bg-[#0f4c81]"></span>
+                월 요금 및 혜택 상세
+              </h3>
+
+              <div class="rounded-2xl border border-slate-200 overflow-hidden divide-y divide-slate-100">
+                <!-- 인터넷 월 요금 (할인 전 -> 할인 후) -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-white gap-2">
+                  <span class="text-sm font-medium text-slate-600">인터넷·TV 월 요금</span>
+                  <div class="flex items-center flex-wrap justify-end gap-2">
+                    <span id="preview-internet-original" class="text-xs sm:text-sm text-slate-400 line-through hidden">47,300원</span>
+                    <span id="preview-internet-arrow" class="text-xs font-bold text-[#2b8ea8] hidden">→</span>
+                    <span id="preview-internet-discount" class="text-sm sm:text-base font-bold text-[#0f4c81]">47,300원</span>
+                  </div>
+                </div>
+
+                <!-- 핸드폰 월 요금 (할인 전 -> 할인 후) -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-white gap-2">
+                  <span class="text-sm font-medium text-slate-600">핸드폰 월 요금</span>
+                  <div class="flex items-center flex-wrap justify-end gap-2">
+                    <span id="preview-mobile-original" class="text-xs sm:text-sm text-slate-400 line-through">80,000원</span>
+                    <span id="preview-mobile-arrow" class="text-xs font-bold text-[#2b8ea8]">→</span>
+                    <span id="preview-mobile-discount" class="text-sm sm:text-base font-bold text-[#0f4c81]">40,000원</span>
+                  </div>
+                </div>
+
+                <!-- 총 월 요금 강조 행 -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-4 bg-gradient-to-r from-[#0f4c81] to-[#1b65a7] text-white gap-2">
+                  <div>
+                    <span class="text-sm sm:text-base font-bold">총 월 요금</span>
+                    <span class="block text-[11px] text-sky-200">
+                      정가 합계 <span id="preview-total-original" class="line-through">127,300원</span> 기준 할인 반영
+                    </span>
+                  </div>
+                  <span id="preview-total-fee" class="text-xl sm:text-2xl font-extrabold text-amber-300 tracking-tight">87,300원</span>
+                </div>
+
+                <!-- 현금 지원금 -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-[#2b8ea8]/10 gap-2">
+                  <div>
+                    <span class="text-sm font-bold text-slate-800">현금 지원금</span>
+                    <span id="preview-payout-note" class="block text-xs text-slate-600 mt-0.5">(설치개통 후 지급)</span>
+                  </div>
+                  <span id="preview-cash-benefit" class="text-base sm:text-lg font-extrabold text-[#0f4c81]">900,000원</span>
+                </div>
+
+                <!-- 설치비 -->
+                <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-white">
+                  <span class="text-sm font-medium text-slate-600">인터넷·TV 설치비 (1회)</span>
+                  <span id="preview-install-fee" class="text-sm sm:text-base font-semibold text-slate-800">56,200원</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 하단 안내 문구 -->
+            <div class="pt-4 border-t border-dashed border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+              <p>※ 위 금액은 상담 시점 기준이며, 약정 및 결합 조건에 따라 변동될 수 있습니다.</p>
+              <p class="font-bold text-[#0f4c81] shrink-0">상담 담당: <span id="preview-agency-bottom">바다통신</span></p>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- 복사 완료 / 알림 토스트 메시지 -->
+  <div
+    id="toast"
+    class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#0f4c81] text-white text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-2 flex items-center gap-2"
+  >
+    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">복사되었습니다.</span>
+  </div>
+
+  <script>
+    // 기본값 데이터 (바다통신 KT 프로모션 샘플 기준)
+    const DEFAULTS = {
+      title: "KT 인터넷 유심 결합 프로모션안내",
+      internetPlan: "KT 인터넷 500메가 + TV 베이직",
+      equipment: "지니4 인공지능 셋탑(와이파이 공유기) 기본 제공",
+      mobilePlan: "베이직80 완전 무제한",
+      internetOriginalFee: 47300,
+      internetDiscountFee: 47300,
+      mobileOriginalFee: 80000,
+      mobileDiscountFee: 40000,
+      cashBenefit: 900000,
+      payoutNote: "설치개통 후 지급",
+      installFee: 56200,
+      benefitHeadline: "",
+      agencyName: "바다통신"
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    // 로고 이미지 로드 실패 시 인라인 SVG 엠블럼으로 전환
+    function handleLogoError() {
+      const img = el("brand-logo-img");
+      const fallback = el("brand-logo-fallback");
+      img.classList.add("hidden");
+      fallback.classList.remove("hidden");
+      fallback.classList.add("flex");
+    }
+
+    // 사용자 로고 이미지 업로드 (FileReader 즉시 미리보기)
+    function handleLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = el("brand-logo-img");
+        const fallback = el("brand-logo-fallback");
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+        fallback.classList.add("hidden");
+        fallback.classList.remove("flex");
+        showToast("로고 이미지가 적용되었습니다.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 로고 초기화
+    function resetLogo() {
+      el("logoFileInput").value = "";
+      const img = el("brand-logo-img");
+      const fallback = el("brand-logo-fallback");
+      fallback.classList.add("hidden");
+      fallback.classList.remove("flex");
+      img.classList.remove("hidden");
+      img.src = "image_dd6ec2.jpg";
+      showToast("기본 로고로 초기화되었습니다.");
+    }
+
+    // 숫자 -> 한국 원화 포맷 (예: 900000 -> "900,000원")
+    function formatKRW(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString("ko-KR") + "원";
+    }
+
+    // 오늘 날짜 표시 (YYYY.MM.DD)
+    function setTodayDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      el("preview-date").textContent = `안내일: ${yyyy}.${mm}.${dd}`;
+    }
+
+    // 토스트 알림 띄우기
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = el("toast");
+      el("toast-message").textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-2", "pointer-events-none");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100", "translate-y-0");
+        toast.classList.add("opacity-0", "translate-y-2", "pointer-events-none");
+      }, 2200);
+    }
+
+    // 인터넷/모바일 실제 적용 요금 계산 도우미 (할인요금이 비어있으면 정가 사용)
+    function getEffectiveFees() {
+      const internetOrig = Number(el("internetOriginalFee").value) || 0;
+      const internetDiscRaw = el("internetDiscountFee").value.trim();
+      const internetDisc = internetDiscRaw === "" ? internetOrig : (Number(internetDiscRaw) || 0);
+
+      const mobileOrig = Number(el("mobileOriginalFee").value) || 0;
+      const mobileDiscRaw = el("mobileDiscountFee").value.trim();
+      const mobileDisc = mobileDiscRaw === "" ? mobileOrig : (Number(mobileDiscRaw) || 0);
+
+      return { internetOrig, internetDisc, mobileOrig, mobileDisc };
+    }
+
+    // 입력값 읽어서 미리보기 실시간 업데이트
+    function updatePreview() {
+      const title = el("title").value.trim() || "인터넷·TV·유심 결합 프로모션안내";
+      const internetPlan = el("internetPlan").value.trim();
+      const equipment = el("equipment").value.trim();
+      const mobilePlan = el("mobilePlan").value.trim();
+      const { internetOrig, internetDisc, mobileOrig, mobileDisc } = getEffectiveFees();
+
+      const totalOriginal = internetOrig + mobileOrig;
+      const totalDiscount = internetDisc + mobileDisc;
+
+      const cashBenefit = Number(el("cashBenefit").value) || 0;
+      const payoutNote = el("payoutNote").value.trim();
+      const installFee = Number(el("installFee").value) || 0;
+      const customHeadline = el("benefitHeadline").value.trim();
+      const agencyName = el("agencyName").value.trim() || "바다통신";
+
+      const benefitHeadline = customHeadline || `총 ${formatKRW(cashBenefit)} 상당 혜택`;
+
+      // 상단/하단 브랜드 및 상품명
+      el("preview-title").textContent = title;
+      el("preview-agency-top").textContent = agencyName;
+      el("preview-agency-bottom").textContent = agencyName;
+      el("preview-internet-plan").textContent = internetPlan || "-";
+      el("preview-equipment").textContent = equipment;
+      el("preview-equipment").style.display = equipment ? "block" : "none";
+      el("preview-mobile-plan").textContent = mobilePlan || "-";
+
+      // 인터넷 월 요금 정가/할인 표시
+      const showInternetStrike = internetOrig > 0 && internetDisc < internetOrig;
+      el("preview-internet-original").textContent = formatKRW(internetOrig);
+      el("preview-internet-original").classList.toggle("hidden", !showInternetStrike);
+      el("preview-internet-arrow").classList.toggle("hidden", !showInternetStrike);
+      el("preview-internet-discount").textContent = formatKRW(internetDisc);
+
+      // 핸드폰 월 요금 정가/할인 표시
+      const showMobileStrike = mobileOrig > 0 && mobileDisc < mobileOrig;
+      el("preview-mobile-original").textContent = formatKRW(mobileOrig);
+      el("preview-mobile-original").classList.toggle("hidden", !showMobileStrike);
+      el("preview-mobile-arrow").classList.toggle("hidden", !showMobileStrike);
+      el("preview-mobile-discount").textContent = formatKRW(mobileDisc);
+
+      // 총 요금 (좌측 요약 + 우측 카드)
+      el("editor-total-original").textContent = formatKRW(totalOriginal);
+      el("editor-total-discount").textContent = formatKRW(totalDiscount);
+      el("preview-total-original").textContent = formatKRW(totalOriginal);
+      el("preview-total-fee").textContent = formatKRW(totalDiscount);
+
+      // 지원금 및 설치비
+      el("preview-cash-benefit").textContent = formatKRW(cashBenefit);
+      el("preview-payout-note").textContent = payoutNote ? `(${payoutNote})` : "";
+      el("preview-payout-badge").textContent = payoutNote || "혜택 제공";
+      el("preview-install-fee").textContent = formatKRW(installFee);
+      el("preview-benefit-headline").textContent = benefitHeadline;
+    }
+
+    // 카톡 / 문자 전송용 텍스트 생성
+    function buildCopyText() {
+      const title = el("title").value.trim();
+      const internetPlan = el("internetPlan").value.trim();
+      const equipment = el("equipment").value.trim();
+      const mobilePlan = el("mobilePlan").value.trim();
+      const { internetOrig, internetDisc, mobileOrig, mobileDisc } = getEffectiveFees();
+      const totalFee = internetDisc + mobileDisc;
+      const cashBenefit = Number(el("cashBenefit").value) || 0;
+      const payoutNote = el("payoutNote").value.trim();
+      const installFee = Number(el("installFee").value) || 0;
+      const customHeadline = el("benefitHeadline").value.trim();
+      const benefitHeadline = customHeadline || `총 ${formatKRW(cashBenefit)} 상당 혜택`;
+
+      const internetFeeLine = (internetOrig > 0 && internetDisc < internetOrig)
+        ? `${formatKRW(internetOrig)} > ${formatKRW(internetDisc)}`
+        : formatKRW(internetDisc);
+
+      const mobileFeeLine = (mobileOrig > 0 && mobileDisc < mobileOrig)
+        ? `${formatKRW(mobileOrig)} > ${formatKRW(mobileDisc)}`
+        : formatKRW(mobileDisc);
+
+      const lines = [
+        `■)통신사 : ${title}`,
+        internetPlan,
+        equipment,
+        mobilePlan,
+        "",
+        `인터넷 월 요금 : ${internetFeeLine}`,
+        `핸드폰 월 요금 : ${mobileFeeLine}`,
+        `총 요금 : ${formatKRW(totalFee)}`,
+        `지원금 : 현금 ${formatKRW(cashBenefit)}${payoutNote ? ` (${payoutNote})` : ""}`,
+        `인터넷 티비 설치비 : ${formatKRW(installFee)}`,
+        "",
+        benefitHeadline
+      ].filter((line, idx) => !(idx >= 1 && idx <= 3 && line === ""));
+
+      return lines.join("\n");
+    }
+
+    // 클립보드 복사 (document.execCommand 사용)
+    function copyQuoteText() {
+      const text = buildCopyText();
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast("카톡/문자용 견적 텍스트가 복사되었습니다!");
+        } else {
+          showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+        }
+      } catch (err) {
+        showToast("복사 중 오류가 발생했습니다.");
+      }
+    }
+
+    // 기본값으로 초기화
+    function resetDefaults(silent = false) {
+      el("title").value = DEFAULTS.title;
+      el("internetPlan").value = DEFAULTS.internetPlan;
+      el("equipment").value = DEFAULTS.equipment;
+      el("mobilePlan").value = DEFAULTS.mobilePlan;
+      el("internetOriginalFee").value = DEFAULTS.internetOriginalFee;
+      el("internetDiscountFee").value = DEFAULTS.internetDiscountFee;
+      el("mobileOriginalFee").value = DEFAULTS.mobileOriginalFee;
+      el("mobileDiscountFee").value = DEFAULTS.mobileDiscountFee;
+      el("cashBenefit").value = DEFAULTS.cashBenefit;
+      el("payoutNote").value = DEFAULTS.payoutNote;
+      el("installFee").value = DEFAULTS.installFee;
+      el("benefitHeadline").value = DEFAULTS.benefitHeadline;
+      el("agencyName").value = DEFAULTS.agencyName;
+      updatePreview();
+      if (!silent) {
+        showToast("기본 샘플 견적 값으로 초기화되었습니다.");
+      }
+    }
+
+    function init() {
+      setTodayDate();
+      resetDefaults(true);
+      const form = el("quote-form");
+      form.addEventListener("input", updatePreview);
+      form.addEventListener("change", updatePreview);
+    }
+
+    init();
+  </script>
+</body>
+</html>
