@@ -67,18 +67,20 @@
     }
 
     /* 총 요금 강조 박스 */
-    .price-hero { margin-top: 12px; border: 2px solid #e11d48; border-radius: 14px; overflow: hidden; }
-    .price-main { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 16px 18px; background: #fff1f2; }
-    .price-label { font-size: 14px; font-weight: 800; color: #334155; }
-    .price-badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 13px; font-weight: 800; }
+    .price-hero { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; margin-top: 12px; }
+    .price-main, .price-final { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 10px; border-radius: 14px; }
+    .price-main { border: 1px solid #cbd5e1; background: #f8fafc; }
+    .price-final { border: 3px solid #e11d48; background: #e11d48; box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .price-label { font-size: 15px; font-weight: 800; color: #334155; }
+    .price-when { font-size: 12px; font-weight: 700; color: #64748b; }
+    .price-was { margin-top: 4px; font-size: 13px; color: #64748b; }
+    .price-now, .price-sub { line-height: 1.2; font-weight: 800; letter-spacing: -1px; }
+    .price-now { font-size: 26px; color: #0f4c81; }
+    .price-sub { font-size: 46px; color: #fff; }
+    .price-final .price-label { font-size: 19px; color: #fde047; }
+    .price-final .price-when { font-size: 14px; color: #fff; }
+    .price-badge { margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 800; }
     .price-badge.hidden, .price-was.hidden { display: none; }
-    .price-right { margin-left: auto; text-align: right; }
-    .price-was { font-size: 13px; color: #64748b; }
-    .price-now { font-size: 42px; line-height: 1.15; font-weight: 800; letter-spacing: -1px; color: #e11d48; }
-    .price-later { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #fecdd3; background: #fff; }
-    .price-later > div { padding: 10px 14px; text-align: center; }
-    .price-later > div + div { border-left: 1px solid #fecdd3; }
-    .price-sub { margin-top: 2px; font-size: 22px; font-weight: 800; color: #0f4c81; }
 
     /* 캡처/보기 배율 제어 */
     #quote-scale-wrap {
@@ -223,13 +225,6 @@
             </div>
           </div>
 
-          <div>
-            <label for="laterMonth" class="block text-xs font-bold text-slate-700 mb-1">견적서에 표시할 개월 수 (○개월 후 요금)</label>
-            <select id="laterMonth" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm">
-              <option value="1">1개월 후</option><option value="2">2개월 후</option><option value="3">3개월 후</option><option value="4">4개월 후</option><option value="5">5개월 후</option><option value="6" selected>6개월 후</option><option value="7">7개월 후</option><option value="8">8개월 후</option><option value="9">9개월 후</option><option value="10">10개월 후</option><option value="11">11개월 후</option>
-            </select>
-          </div>
-
           <!-- 지원금 / 지급조건 / 설치비 -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -363,24 +358,14 @@
 
                 <div class="price-hero">
                   <div class="price-main">
-                    <div>
-                      <div class="price-label">총 월 요금</div>
-                      <div id="preview-saving" class="price-badge"></div>
-                    </div>
-                    <div class="price-right">
-                      <div id="preview-total-original-wrap" class="price-was">정가 <s id="preview-total-original"></s></div>
-                      <div id="preview-total-fee" class="price-now"></div>
-                    </div>
+                    <div class="price-label">변경 전 요금</div>
+                    <div id="preview-total-original-wrap" class="price-was">정가 <s id="preview-total-original"></s></div>
+                    <div id="preview-total-fee" class="price-now"></div>
+                    <div id="preview-saving" class="price-badge"></div>
                   </div>
-                  <div class="price-later">
-                    <div>
-                      <div id="preview-later-label" class="price-label">6개월 후 총 요금</div>
-                      <div id="preview-total-n" class="price-sub"></div>
-                    </div>
-                    <div>
-                      <div class="price-label">1년 후 총 요금</div>
-                      <div id="preview-total-12" class="price-sub"></div>
-                    </div>
+                  <div class="price-final">
+                    <div class="price-label">최종 월 요금 <span class="price-when">(1년 후)</span></div>
+                    <div id="preview-total-12" class="price-sub"></div>
                   </div>
                 </div>
               </div>
@@ -625,8 +610,6 @@
       el("preview-total-original").textContent = fmt(totals.original);
       el("preview-total-original-wrap").classList.toggle("hidden", totals.discount >= totals.original);
       el("preview-total-fee").textContent = fmt(totals.discount);
-      el("preview-later-label").textContent = `${el("laterMonth").value}개월 후 총 요금`;
-      el("preview-total-n").textContent = fmt(totalAfter(items, Number(el("laterMonth").value)));
       el("preview-total-12").textContent = fmt(totalAfter(items, 12));
       const saving = totals.original - totals.discount;
       // 나중에 요금이 오르는 항목이 있으면 "매달"이라고 쓰지 않음
@@ -654,9 +637,8 @@
         "",
         ...items.filter((i) => i.hasFee).map((i) =>
           `${i.label} 월 요금 : ${i.discount < i.original ? `${fmt(i.original)} > ` : ""}${fmt(i.discount)}${i.months ? ` (${periodText(i.months)} 후 ${fmt(i.after)})` : ""}`),
-        `총 요금 : ${fmt(getTotals(items).discount)}`,
-        `${el("laterMonth").value}개월 후 요금 : ${fmt(totalAfter(items, Number(el("laterMonth").value)))}`,
-        `1년 후 요금 : ${fmt(totalAfter(items, 12))}`,
+        `변경 전 요금 : ${fmt(getTotals(items).discount)}`,
+        `최종 월 요금(1년 후) : ${fmt(totalAfter(items, 12))}`,
         `지원금 : 현금 ${fmt(cashBenefit)}${payoutNote ? ` (${payoutNote})` : ""}`,
         `인터넷 티비 설치비 : ${fmt(installFee)}`,
         "",
@@ -753,7 +735,6 @@
         el(`list-${type}`).replaceChildren();
         list.forEach((data) => addItem(type, data, false));
       });
-      el("laterMonth").value = "6";
       updatePreview();
       if (!silent) showToast("기본값으로 초기화되었습니다.");
     }
