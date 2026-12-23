@@ -348,6 +348,10 @@
                         <span id="preview-total-fee">87,300원</span>
                       </td>
                     </tr>
+                    <tr id="preview-later-row" class="hidden">
+                      <th class="font-extrabold">1년 후 총 월 요금</th>
+                      <td id="preview-total-later" class="text-right font-extrabold text-lg text-rose-600"></td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -495,7 +499,10 @@
           <label class="block text-xs font-bold text-slate-700">할인요금
             <input type="number" min="0" step="100" data-field="discount" class="${input} mt-1 font-semibold text-[#0f4c81]" />
           </label>
-        </div>`;
+        </div>
+        <label class="block text-xs font-bold text-slate-700">1년 후 요금 (변동 없으면 비움)
+          <input type="number" min="0" step="100" data-field="later" class="${input} mt-1 font-normal" />
+        </label>`;
       box.querySelectorAll("[data-field]").forEach((i) => (i.value = data[i.dataset.field] ?? ""));
       box.querySelector(".item-remove").onclick = () => { box.remove(); updatePreview(); };
       el(`list-${type}`).appendChild(box);
@@ -514,13 +521,15 @@
           const hasFee = val("original") !== "" || val("discount") !== "";
           const discount = Number(val("discount") === "" ? val("original") : val("discount")) || 0;
           const original = Number(val("original")) || discount;
-          return { label, name: val("name"), hasFee, original, discount };
+          const hasLater = val("later") !== "";
+          const later = hasLater ? Number(val("later")) || 0 : discount;
+          return { label, name: val("name"), hasFee, original, discount, hasLater, later };
         });
       });
     }
 
     function getTotals(items) {
-      return items.reduce((t, i) => ({ original: t.original + i.original, discount: t.discount + i.discount }), { original: 0, discount: 0 });
+      return items.reduce((t, i) => ({ original: t.original + i.original, discount: t.discount + i.discount, later: t.later + i.later }), { original: 0, discount: 0, later: 0 });
     }
 
     function addRow(tbody, label, cellClass, parts) {
@@ -563,12 +572,15 @@
           parts.push(["▶", "text-xs font-bold text-[#2b8ea8] mr-1.5"]);
         }
         parts.push([i.hasFee ? fmt(i.discount) : "-", "font-bold text-[#0f4c81]"]);
+        if (i.hasLater) parts.push([`1년 후 ${fmt(i.later)}`, "block text-xs font-bold text-rose-600"]);
         addRow(fees, `${i.label} 월 요금`, "text-right", parts);
       });
 
       el("preview-total-original").textContent = fmt(totals.original);
       el("preview-total-original-wrap").classList.toggle("hidden", totals.discount >= totals.original);
       el("preview-total-fee").textContent = fmt(totals.discount);
+      el("preview-later-row").classList.toggle("hidden", !items.some((i) => i.hasLater));
+      el("preview-total-later").textContent = fmt(totals.later);
       el("preview-cash-benefit").textContent = fmt(cashBenefit);
       el("preview-payout-note").textContent = payoutNote ? `(${payoutNote})` : "";
       el("preview-install-fee").textContent = fmt(installFee);
@@ -591,6 +603,15 @@
         ...items.filter((i) => i.hasFee).map((i) =>
           `${i.label} 월 요금 : ${i.discount < i.original ? `${fmt(i.original)} > ` : ""}${fmt(i.discount)}`),
         `총 요금 : ${fmt(getTotals(items).discount)}`,
+        ...(items.some((i) => i.hasLater)
+          ? [
+              "",
+              "[1년 후 변경 요금]",
+              ...items.filter((i) => i.hasLater).map((i) => `${i.label} 월 요금 : ${fmt(i.later)}`),
+              `1년 후 총 요금 : ${fmt(getTotals(items).later)}`,
+              ""
+            ]
+          : []),
         `지원금 : 현금 ${fmt(cashBenefit)}${payoutNote ? ` (${payoutNote})` : ""}`,
         `인터넷 티비 설치비 : ${fmt(installFee)}`,
         "",
