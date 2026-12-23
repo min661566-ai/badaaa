@@ -184,44 +184,34 @@
             </div>
           </div>
 
-          <!-- 상품 구성 -->
-          <div class="grid grid-cols-1 gap-2.5">
-            <div>
-              <label for="internetPlan" class="block text-xs font-bold text-slate-700 mb-1">인터넷 / TV 상품</label>
-              <input id="internetPlan" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
+          <!-- 상품별 입력 (추가/삭제 가능) -->
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#0f4c81]">인터넷</span>
+                <button type="button" onclick="addItem('internet')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f4c81] text-white hover:bg-[#1b65a7] cursor-pointer">+ 인터넷 추가</button>
+              </div>
+              <div id="list-internet" class="space-y-2"></div>
             </div>
-            <div>
-              <label for="equipment" class="block text-xs font-bold text-slate-700 mb-1">셋탑 / 장비 안내</label>
-              <input id="equipment" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
+            <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#0f4c81]">티비</span>
+                <button type="button" onclick="addItem('tv')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f4c81] text-white hover:bg-[#1b65a7] cursor-pointer">+ 티비 추가</button>
+              </div>
+              <div id="list-tv" class="space-y-2"></div>
             </div>
-            <div>
-              <label for="mobilePlan" class="block text-xs font-bold text-slate-700 mb-1">유심 / 휴대폰 요금제</label>
-              <input id="mobilePlan" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
-            </div>
-          </div>
-
-          <!-- 인터넷 월 요금 정가/할인 -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="internetOriginalFee" class="block text-xs font-bold text-slate-700 mb-1">인터넷 월 요금 (정가)</label>
-              <input id="internetOriginalFee" type="number" min="0" step="100" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
-            </div>
-            <div>
-              <label for="internetDiscountFee" class="block text-xs font-bold text-slate-700 mb-1">인터넷 할인요금</label>
-              <input id="internetDiscountFee" type="number" min="0" step="100" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm font-semibold text-[#0f4c81]" />
+            <div class="p-3 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-[#0f4c81]">핸드폰</span>
+                <button type="button" onclick="addItem('mobile')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0f4c81] text-white hover:bg-[#1b65a7] cursor-pointer">+ 핸드폰 추가</button>
+              </div>
+              <div id="list-mobile" class="space-y-2"></div>
             </div>
           </div>
 
-          <!-- 핸드폰 월 요금 정가/할인 -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label for="mobileOriginalFee" class="block text-xs font-bold text-slate-700 mb-1">핸드폰 월 요금 (정가)</label>
-              <input id="mobileOriginalFee" type="number" min="0" step="100" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
-            </div>
-            <div>
-              <label for="mobileDiscountFee" class="block text-xs font-bold text-slate-700 mb-1">핸드폰 할인요금</label>
-              <input id="mobileDiscountFee" type="number" min="0" step="100" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm font-semibold text-[#0f4c81]" />
-            </div>
+          <div>
+            <label for="equipment" class="block text-xs font-bold text-slate-700 mb-1">셋탑 / 장비 안내</label>
+            <input id="equipment" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#1b65a7] outline-none text-sm" />
           </div>
 
           <!-- 지원금 / 지급조건 / 설치비 -->
@@ -341,20 +331,7 @@
                   <span id="preview-memo" class="text-xs font-bold text-[#0f4c81]"></span>
                 </div>
                 <table class="sheet-table">
-                  <tbody>
-                    <tr>
-                      <th class="w-32 sm:w-36">인터넷 / TV</th>
-                      <td id="preview-internet-plan" class="font-bold text-slate-900">KT 인터넷 500메가 + TV 베이직</td>
-                    </tr>
-                    <tr>
-                      <th>셋탑 / 장비</th>
-                      <td id="preview-equipment" class="text-slate-700">지니4 인공지능 셋탑(와이파이 공유기) 기본 제공</td>
-                    </tr>
-                    <tr>
-                      <th>유심 / 모바일</th>
-                      <td id="preview-mobile-plan" class="font-bold text-slate-900">베이직80 완전 무제한</td>
-                    </tr>
-                  </tbody>
+                  <tbody id="preview-products"></tbody>
                 </table>
               </div>
 
@@ -365,27 +342,12 @@
                   <span class="text-xs text-slate-500">(이하 단위 : 원 · VAT 포함 기준)</span>
                 </div>
                 <table class="sheet-table">
+                  <tbody id="preview-fees"></tbody>
                   <tbody>
-                    <tr>
-                      <th class="w-32 sm:w-36">인터넷 월 요금</th>
-                      <td class="text-right">
-                        <span id="preview-internet-original" class="text-xs text-slate-400 line-through mr-1.5 hidden">47,300원</span>
-                        <span id="preview-internet-arrow" class="text-xs font-bold text-[#2b8ea8] mr-1.5 hidden">▶</span>
-                        <span id="preview-internet-discount" class="font-bold text-[#0f4c81]">47,300원</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <th>핸드폰 월 요금</th>
-                      <td class="text-right">
-                        <span id="preview-mobile-original" class="text-xs text-slate-400 line-through mr-1.5">80,000원</span>
-                        <span id="preview-mobile-arrow" class="text-xs font-bold text-[#2b8ea8] mr-1.5">▶</span>
-                        <span id="preview-mobile-discount" class="font-bold text-[#0f4c81]">40,000원</span>
-                      </td>
-                    </tr>
                     <tr class="bg-[#e8f2fa]">
                       <th class="!bg-[#d8eaf8] !text-[#0f4c81] font-extrabold">총 월 요금</th>
                       <td class="text-right font-extrabold text-lg text-[#0f4c81]">
-                        <span class="text-xs font-normal text-slate-500 mr-2">
+                        <span id="preview-total-original-wrap" class="text-xs font-normal text-slate-500 mr-2">
                           (정가 <span id="preview-total-original" class="line-through">127,300원</span>)
                         </span>
                         <span id="preview-total-fee">87,300원</span>
@@ -442,13 +404,7 @@
     const DEFAULTS = {
       title: "KT 인터넷 유심 결합 프로모션 안내",
       promoTag: "※ 결합 프로모션 안내",
-      internetPlan: "KT 인터넷 500메가 + TV 베이직",
       equipment: "지니4 인공지능 셋탑(와이파이 공유기) 기본 제공",
-      mobilePlan: "베이직80 완전 무제한",
-      internetOriginalFee: 47300,
-      internetDiscountFee: 47300,
-      mobileOriginalFee: 80000,
-      mobileDiscountFee: 40000,
       cashBenefit: 900000,
       payoutNote: "설치개통 후 지급",
       installFee: 56200,
@@ -457,6 +413,13 @@
       agencyName: "바다통신",
       bottomNotice: "※ 위 금액은 상담 시점 기준이며, 약정·결합·프로모션 조건에 따라 변동될 수 있습니다."
     };
+
+    const DEFAULT_ITEMS = {
+      internet: [{ name: "KT 인터넷 500메가", original: 47300, discount: 47300 }],
+      tv: [{ name: "TV 베이직", original: "", discount: "" }],
+      mobile: [{ name: "베이직80 완전 무제한", original: 80000, discount: 40000 }]
+    };
+    const TYPES = { internet: "인터넷", tv: "티비", mobile: "핸드폰" };
 
     const el = (id) => document.getElementById(id);
     const fmt = (n) => (Number(n) || 0).toLocaleString("ko-KR") + "원";
@@ -521,22 +484,70 @@
       showToast("기본 로고로 복원되었습니다.");
     }
 
-    function getFees() {
-      const internetOrig = Number(el("internetOriginalFee").value) || 0;
-      const iRaw = el("internetDiscountFee").value.trim();
-      const internetDisc = iRaw === "" ? internetOrig : (Number(iRaw) || 0);
+    function addItem(type, data = {}, focus = true) {
+      const box = document.createElement("div");
+      box.className = "item rounded-lg bg-slate-50 border border-slate-200 p-2.5 space-y-2";
+      const input = "w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:border-[#1b65a7] outline-none text-sm";
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="item-label text-xs font-bold text-slate-700"></span>
+          <button type="button" class="item-remove text-[11px] font-semibold text-slate-500 hover:text-red-600 underline cursor-pointer">삭제</button>
+        </div>
+        <input type="text" data-field="name" placeholder="${TYPES[type]} 상품명" aria-label="${TYPES[type]} 상품명" class="${input}" />
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block text-xs font-bold text-slate-700">월 요금 (정가)
+            <input type="number" min="0" step="100" data-field="original" class="${input} mt-1 font-normal" />
+          </label>
+          <label class="block text-xs font-bold text-slate-700">할인요금
+            <input type="number" min="0" step="100" data-field="discount" class="${input} mt-1 font-semibold text-[#0f4c81]" />
+          </label>
+        </div>`;
+      box.querySelectorAll("[data-field]").forEach((i) => (i.value = data[i.dataset.field] ?? ""));
+      box.querySelector(".item-remove").onclick = () => { box.remove(); updatePreview(); };
+      el(`list-${type}`).appendChild(box);
+      updatePreview();
+      if (focus) box.querySelector('[data-field="name"]').focus();
+    }
 
-      const mobileOrig = Number(el("mobileOriginalFee").value) || 0;
-      const mRaw = el("mobileDiscountFee").value.trim();
-      const mobileDisc = mRaw === "" ? mobileOrig : (Number(mRaw) || 0);
+    // 모든 항목을 인터넷 → 티비 → 핸드폰 순서로 읽기
+    function getItems() {
+      return Object.entries(TYPES).flatMap(([type, typeName]) => {
+        const boxes = [...el(`list-${type}`).children];
+        return boxes.map((box, i) => {
+          const val = (f) => box.querySelector(`[data-field="${f}"]`).value.trim();
+          const label = boxes.length > 1 ? `${typeName} ${i + 1}` : typeName;
+          box.querySelector(".item-label").textContent = label;
+          const hasFee = val("original") !== "" || val("discount") !== "";
+          const discount = Number(val("discount") === "" ? val("original") : val("discount")) || 0;
+          const original = Number(val("original")) || discount;
+          return { label, name: val("name"), hasFee, original, discount };
+        });
+      });
+    }
 
-      return { internetOrig, internetDisc, mobileOrig, mobileDisc };
+    function getTotals(items) {
+      return items.reduce((t, i) => ({ original: t.original + i.original, discount: t.discount + i.discount }), { original: 0, discount: 0 });
+    }
+
+    function addRow(tbody, label, cellClass, parts) {
+      const tr = tbody.insertRow();
+      const th = document.createElement("th");
+      th.className = "w-32 sm:w-36";
+      th.textContent = label;
+      tr.appendChild(th);
+      const td = tr.insertCell();
+      td.className = cellClass;
+      parts.forEach(([text, className]) => {
+        const span = document.createElement("span");
+        span.textContent = text;
+        span.className = className;
+        td.appendChild(span);
+      });
     }
 
     function updatePreview() {
-      const { internetOrig, internetDisc, mobileOrig, mobileDisc } = getFees();
-      const totalOrig = internetOrig + mobileOrig;
-      const totalDisc = internetDisc + mobileDisc;
+      const items = getItems();
+      const totals = getTotals(items);
       const cashBenefit = Number(el("cashBenefit").value) || 0;
       const installFee = Number(el("installFee").value) || 0;
       const payoutNote = el("payoutNote").value.trim();
@@ -544,25 +555,27 @@
 
       el("preview-title").textContent = el("title").value.trim() || DEFAULTS.title;
       el("preview-promo-tag").textContent = el("promoTag").value.trim() || DEFAULTS.promoTag;
-      el("preview-internet-plan").textContent = el("internetPlan").value.trim() || "-";
-      el("preview-equipment").textContent = el("equipment").value.trim() || "-";
-      el("preview-mobile-plan").textContent = el("mobilePlan").value.trim() || "-";
       el("preview-memo").textContent = el("customerMemo").value.trim();
 
-      const iStrike = internetOrig > 0 && internetDisc < internetOrig;
-      el("preview-internet-original").textContent = fmt(internetOrig);
-      el("preview-internet-original").classList.toggle("hidden", !iStrike);
-      el("preview-internet-arrow").classList.toggle("hidden", !iStrike);
-      el("preview-internet-discount").textContent = fmt(internetDisc);
+      const products = el("preview-products");
+      const fees = el("preview-fees");
+      products.replaceChildren();
+      fees.replaceChildren();
+      items.forEach((i) => {
+        addRow(products, i.label, "", [[i.name || "-", "font-bold text-slate-900"]]);
+        const parts = [];
+        if (i.discount < i.original) {
+          parts.push([fmt(i.original), "text-xs text-slate-400 line-through mr-1.5"]);
+          parts.push(["▶", "text-xs font-bold text-[#2b8ea8] mr-1.5"]);
+        }
+        parts.push([i.hasFee ? fmt(i.discount) : "-", "font-bold text-[#0f4c81]"]);
+        addRow(fees, `${i.label} 월 요금`, "text-right", parts);
+      });
+      addRow(products, "셋탑 / 장비", "text-slate-700", [[el("equipment").value.trim() || "-", ""]]);
 
-      const mStrike = mobileOrig > 0 && mobileDisc < mobileOrig;
-      el("preview-mobile-original").textContent = fmt(mobileOrig);
-      el("preview-mobile-original").classList.toggle("hidden", !mStrike);
-      el("preview-mobile-arrow").classList.toggle("hidden", !mStrike);
-      el("preview-mobile-discount").textContent = fmt(mobileDisc);
-
-      el("preview-total-original").textContent = fmt(totalOrig);
-      el("preview-total-fee").textContent = fmt(totalDisc);
+      el("preview-total-original").textContent = fmt(totals.original);
+      el("preview-total-original-wrap").classList.toggle("hidden", totals.discount >= totals.original);
+      el("preview-total-fee").textContent = fmt(totals.discount);
       el("preview-cash-benefit").textContent = fmt(cashBenefit);
       el("preview-payout-note").textContent = payoutNote ? `(${payoutNote})` : "";
       el("preview-install-fee").textContent = fmt(installFee);
@@ -572,34 +585,25 @@
     }
 
     function buildCopyText() {
-      const { internetOrig, internetDisc, mobileOrig, mobileDisc } = getFees();
-      const totalDisc = internetDisc + mobileDisc;
+      const items = getItems();
       const cashBenefit = Number(el("cashBenefit").value) || 0;
       const installFee = Number(el("installFee").value) || 0;
       const payoutNote = el("payoutNote").value.trim();
       const headline = el("benefitHeadline").value.trim() || `총 ${fmt(cashBenefit)} 상당 혜택`;
 
-      const iLine = (internetOrig > 0 && internetDisc < internetOrig)
-        ? `${fmt(internetOrig)} > ${fmt(internetDisc)}`
-        : fmt(internetDisc);
-      const mLine = (mobileOrig > 0 && mobileDisc < mobileOrig)
-        ? `${fmt(mobileOrig)} > ${fmt(mobileDisc)}`
-        : fmt(mobileDisc);
-
       return [
         `■)통신사 : ${el("title").value.trim()}`,
-        el("internetPlan").value.trim(),
-        el("equipment").value.trim(),
-        el("mobilePlan").value.trim(),
+        ...items.map((i) => i.name && `${i.label} : ${i.name}`).filter(Boolean),
+        el("equipment").value.trim() || null,
         "",
-        `인터넷 월 요금 : ${iLine}`,
-        `핸드폰 월 요금 : ${mLine}`,
-        `총 요금 : ${fmt(totalDisc)}`,
+        ...items.filter((i) => i.hasFee).map((i) =>
+          `${i.label} 월 요금 : ${i.discount < i.original ? `${fmt(i.original)} > ` : ""}${fmt(i.discount)}`),
+        `총 요금 : ${fmt(getTotals(items).discount)}`,
         `지원금 : 현금 ${fmt(cashBenefit)}${payoutNote ? ` (${payoutNote})` : ""}`,
         `인터넷 티비 설치비 : ${fmt(installFee)}`,
         "",
         headline
-      ].filter((line, i) => !(i >= 1 && i <= 3 && line === "")).join("\n");
+      ].filter((line) => line !== null).join("\n");
     }
 
     function copyQuoteText() {
@@ -686,6 +690,10 @@
     function resetDefaults(silent = false) {
       Object.entries(DEFAULTS).forEach(([key, val]) => {
         if (el(key)) el(key).value = val;
+      });
+      Object.entries(DEFAULT_ITEMS).forEach(([type, list]) => {
+        el(`list-${type}`).replaceChildren();
+        list.forEach((data) => addItem(type, data, false));
       });
       updatePreview();
       if (!silent) showToast("기본값으로 초기화되었습니다.");
